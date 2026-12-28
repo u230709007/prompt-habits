@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { fillTemplate, findHabits, suggest, variablesOf } from './habits.js';
+import { fillTemplate, findHabits, keyOf, suggest, variablesOf } from './habits.js';
 import { loadHistory } from './history.js';
 import { toName } from './names.js';
 import { openStore } from './store.js';
@@ -104,8 +104,16 @@ export async function createServer({ home, storePath, project = process.cwd(), v
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     async ({ text }) => {
+      const visible = await habits();
+      const id = keyOf(text);
+      const saved = store.saved.some((prompt) => prompt.name === text || prompt.text === text);
+      if (!saved && !visible.some((habit) => habit.id === id)) return reply('No matching prompt found.');
+
       await store.hide(text);
-      const remaining = new Set([...store.saved, ...(await habits())].map((prompt) => prompt.text));
+      const remaining = new Set(store.saved.map((prompt) => prompt.text));
+      for (const habit of visible) {
+        if (!store.isHidden(habit.text)) remaining.add(habit.text);
+      }
       for (const [name, command] of commands) {
         if (name === text || !remaining.has(commandText.get(name))) {
           command.remove();
