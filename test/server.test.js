@@ -76,6 +76,20 @@ test('suggests, saves and hides over MCP', async () => {
   assert.deepEqual(store.saved, {});
 });
 
+test('hiding a typo leaves saved prompts and the hidden list unchanged', async (t) => {
+  const client = await connect();
+  t.after(() => client.close());
+  await call(client, 'save_prompt', { text: 'write release notes', name: 'notes' });
+  const path = join(home, '.prompt-habits', 'store.json');
+  const before = await readFile(path, 'utf8');
+
+  assert.equal(await call(client, 'hide_prompt', { text: 'write release ntes' }), 'No matching prompt found.');
+  assert.equal(await readFile(path, 'utf8'), before);
+  assert.ok((await promptNames(client)).includes('notes'));
+  assert.equal(await call(client, 'hide_prompt', { text: 'write release notes' }), 'Hidden.');
+  assert.ok(!(await promptNames(client)).includes('notes'));
+});
+
 test('command line', async () => {
   const run = promisify(execFile);
   const { stdout } = await run(process.execPath, [CLI, '--json', 'rev'], { env });
