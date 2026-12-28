@@ -65,15 +65,17 @@ export function parseHistory(content, read) {
   return entries;
 }
 
-/** Reads every history file that exists on this computer. */
+/** Reads every history file that exists on this computer. One that can't be read is skipped with a warning. */
 export async function loadHistory({ home = homedir() } = {}) {
   const lists = await Promise.all(
     SOURCES.map(async ({ path, read }) => {
+      const file = join(home, ...path);
       try {
-        return parseHistory(await readFile(join(home, ...path), 'utf8'), read);
+        return parseHistory(await readFile(file, 'utf8'), read);
       } catch (error) {
-        if (error.code === 'ENOENT') return [];
-        throw error;
+        // On stderr, because stdout carries the MCP messages.
+        if (error.code !== 'ENOENT') console.error(`prompt-habits: skipped ${file} (${error.message})`);
+        return [];
       }
     }),
   );
