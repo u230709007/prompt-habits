@@ -35,7 +35,7 @@ async function main() {
   const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   if (values.version) return console.log(version);
 
-  if (positionals[0] === 'mcp') {
+  if (positionals.length === 1 && positionals[0] === 'mcp') {
     // stdout belongs to the protocol from here on.
     serveStdio(() => createServer({ version }), { onerror: (error) => console.error(error.message) });
     return undefined;

@@ -84,3 +84,19 @@ test('command line', async () => {
   const empty = { ...env, HOME: join(home, 'nobody'), USERPROFILE: join(home, 'nobody') };
   assert.match((await run(process.execPath, [CLI], { env: empty })).stdout, /No repeated prompts/);
 });
+
+test('command line completes drafts starting with mcp instead of starting the server', async (t) => {
+  const draftHome = await mkdtemp(join(tmpdir(), 'prompt-habits-draft-'));
+  t.after(() => rm(draftHome, { recursive: true, force: true }));
+  await mkdir(join(draftHome, '.codex'));
+  await writeFile(join(draftHome, '.codex', 'history.jsonl'), Array.from({ length: 3 }, (_, i) =>
+    JSON.stringify({ session_id: `draft-${i}`, ts: Math.floor(Date.now() / 1000) - i, text: 'mcp server setup guide' }),
+  ).join('\n'));
+  const draftEnv = { ...env, HOME: draftHome, USERPROFILE: draftHome };
+  const run = promisify(execFile);
+  const { stdout } = await run(process.execPath, [CLI, '--json', 'mcp', 'server', 'setup'], {
+    env: draftEnv,
+    timeout: 3000,
+  });
+  assert.equal(JSON.parse(stdout)[0].text, 'mcp server setup guide');
+});
