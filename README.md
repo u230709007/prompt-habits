@@ -86,7 +86,8 @@ No model is involved, so the same history always gives the same suggestions.
 
 ## Privacy
 
-- It makes no network requests. History is read from `~/.claude/history.jsonl` and `~/.codex/history.jsonl` and is never copied. Only prompts you save or hide are written, to `~/.prompt-habits/store.json`.
+- It makes no network requests. It reads `history.jsonl` from `~/.claude` and `~/.codex` by default. Set `CLAUDE_CONFIG_DIR` or `CODEX_HOME` to use a different folder for that app.
+- History is never copied. Only prompts you save or hide are written to `~/.prompt-habits/store.json`.
 - The MCP client sees the suggestions, and may send them to its model like any other tool result.
 - Prompts that contain something shaped like an API key, token or password are skipped. This can't catch every secret.
 

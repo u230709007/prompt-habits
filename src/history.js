@@ -12,11 +12,13 @@ import { join } from 'node:path';
 
 const SOURCES = [
   {
-    path: ['.claude', 'history.jsonl'],
+    env: 'CLAUDE_CONFIG_DIR',
+    directory: '.claude',
     read: (line) => ({ text: line.display, time: line.timestamp, project: line.project, session: line.sessionId }),
   },
   {
-    path: ['.codex', 'history.jsonl'],
+    env: 'CODEX_HOME',
+    directory: '.codex',
     read: (line) => ({ text: line.text, time: line.ts * 1000, session: line.session_id }),
   },
 ];
@@ -66,10 +68,13 @@ export function parseHistory(content, read) {
 }
 
 /** Reads every history file that exists on this computer. One that can't be read is skipped with a warning. */
-export async function loadHistory({ home = homedir() } = {}) {
+export async function loadHistory({ home } = {}) {
+  // An explicit home keeps callers isolated from the machine's configured directories.
+  const base = home ?? homedir();
   const lists = await Promise.all(
-    SOURCES.map(async ({ path, read }) => {
-      const file = join(home, ...path);
+    SOURCES.map(async ({ env, directory, read }) => {
+      const configured = home === undefined ? process.env[env] : undefined;
+      const file = join(configured || join(base, directory), 'history.jsonl');
       try {
         return parseHistory(await readFile(file, 'utf8'), read);
       } catch (error) {

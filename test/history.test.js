@@ -53,6 +53,23 @@ test('skips a history file it cannot read and uses the rest', async (t) => {
   assert.ok(warn.mock.calls[0].arguments[0].includes(join(home, '.claude', 'history.jsonl')));
 });
 
+test('an explicit home ignores history directories from the environment', async (t) => {
+  const home = await mkdtemp(join(tmpdir(), 'prompt-habits-'));
+  t.after(() => rm(home, { recursive: true }));
+  await writeFile(join(home, 'history.jsonl'), JSON.stringify({
+    text: 'run the tests', ts: 1, display: 'review the tests', timestamp: 1000,
+  }));
+  for (const key of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME']) {
+    const previous = process.env[key];
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+    process.env[key] = home;
+  }
+  assert.deepEqual(await loadHistory({ home }), []);
+});
+
 test('says nothing about a history file that does not exist', async (t) => {
   const home = await mkdtemp(join(tmpdir(), 'prompt-habits-'));
   t.after(() => rm(home, { recursive: true }));

@@ -16,6 +16,8 @@ let env;
 before(async () => {
   home = await mkdtemp(join(tmpdir(), 'prompt-habits-'));
   env = { ...process.env, HOME: home, USERPROFILE: home };
+  delete env.CLAUDE_CONFIG_DIR;
+  delete env.CODEX_HOME;
   await mkdir(join(home, '.claude'));
   await mkdir(join(home, '.codex'));
   const claude = [];
@@ -97,6 +99,21 @@ test('command line', async () => {
   await assert.rejects(run(process.execPath, [CLI, '--limit', 'x'], { env }), /whole number/);
   const empty = { ...env, HOME: join(home, 'nobody'), USERPROFILE: join(home, 'nobody') };
   assert.match((await run(process.execPath, [CLI], { env: empty })).stdout, /No repeated prompts/);
+});
+
+test('the CLI reads both configured history directories outside the default home', async () => {
+  const empty = join(home, 'empty');
+  const custom = {
+    ...env,
+    HOME: empty,
+    USERPROFILE: empty,
+    CLAUDE_CONFIG_DIR: join(home, '.claude'),
+    CODEX_HOME: join(home, '.codex'),
+  };
+  const { stdout } = await promisify(execFile)(process.execPath, [CLI, '--json'], { env: custom });
+  const texts = JSON.parse(stdout).map((habit) => habit.text);
+  assert.ok(texts.includes('review PR {number}'));
+  assert.ok(texts.includes('testleri çalıştır'));
 });
 
 test('command line completes drafts starting with mcp instead of starting the server', async (t) => {
