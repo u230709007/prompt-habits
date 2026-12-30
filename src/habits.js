@@ -142,10 +142,15 @@ export function literalKeyOf(text) {
 }
 
 function literalKeyForTemplate(template) {
-  // The Turkish accusative ending depends on the number (12'yi, 15'i).
-  // Ignore it only in the grouping key, keeping the displayed template intact.
-  template = foldCase(template);
-  const words = tokenize(template.replace(/(\{number\d*\})['’]y?[ıiuü](?![\p{L}\p{M}\p{N}_])/gu, '$1'));
+  // Turkish case endings depend on how the number is pronounced. Fold their variants
+  // only in the grouping key, retaining the case (except the accusative) and the original template.
+  template = foldCase(template)
+    .replace(/(\{number\d*\})['’]y?[ıiuü](?![\p{L}\p{M}\p{N}_])/gu, '$1')
+    .replace(/(\{number\d*\})['’]y?[ae](?![\p{L}\p{M}\p{N}_])/gu, "$1'e")
+    .replace(/(\{number\d*\})['’]n?[ıiuü]n(?![\p{L}\p{M}\p{N}_])/gu, "$1'in")
+    .replace(/(\{number\d*\})['’][dt][ae](?![\p{L}\p{M}\p{N}_])/gu, "$1'de")
+    .replace(/(\{number\d*\})['’][dt][ae]n(?![\p{L}\p{M}\p{N}_])/gu, "$1'den");
+  const words = tokenize(template);
   // One-word replies such as "yes" or "continue" aren't worth suggesting.
   if (words.length < 2) return '';
   return words
