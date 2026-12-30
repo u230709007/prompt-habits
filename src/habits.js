@@ -13,9 +13,7 @@ export const formatUses = (count) => (count === 1 ? 'once' : `${count} times`);
 const VARIABLES = [
   ['url', /https?:\/\/[^\s"'<>)]+/gu],
   // Single quotes must start and end outside words: contractions and suffixes are not delimiters.
-  ['text', /"[^"\n]+"|`[^`\n]+`|‘(?:[^’\n]|(?<=[\p{L}\p{M}\p{N}])’(?=[\p{L}\p{M}\p{N}]))+’(?![\p{L}\p{M}\p{N}_])|「[^」
-]+」|『[^』
-]+』|«[^»\n]+»|„[^“\n]+“|“[^”\n]+”|(?<![\p{L}\p{M}\p{N}_'])'(?:[^'\n]|(?<=[\p{L}\p{M}\p{N}])'(?=[\p{L}\p{M}\p{N}]))+'(?![\p{L}\p{M}\p{N}_'])/gu],
+  ['text', /"[^"\n]+"|`[^`\n]+`|‘(?:[^’\n]|(?<=[\p{L}\p{M}\p{N}])’(?=[\p{L}\p{M}\p{N}]))+’(?![\p{L}\p{M}\p{N}_])|「[^」\n]+」|『[^』\n]+』|«[^»\n]+»|„[^“\n]+“|“[^”\n]+”|(?<![\p{L}\p{M}\p{N}_'])'(?:[^'\n]|(?<=[\p{L}\p{M}\p{N}])'(?=[\p{L}\p{M}\p{N}]))+'(?![\p{L}\p{M}\p{N}_'])/gu],
   // Day-first dotted dates and month-first slash dates, before versions and paths.
   // They stay files when next to a slash or before a file extension.
   ['date', /(?<![\p{L}\p{N}/])\d{1,2}\.\d{1,2}\.\d{4}(?![\p{L}\p{N}/]|\.[\p{L}\p{N}])/gu],
