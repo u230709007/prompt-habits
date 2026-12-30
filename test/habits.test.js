@@ -20,7 +20,7 @@ test('toTemplate replaces the parts that change', () => {
   assert.equal(toTemplate('add tests for src/lib/date.ts'), 'add tests for {path}');
   assert.equal(toTemplate('explain utils.py'), 'explain {path}');
   assert.equal(toTemplate('open ./notes and ~/work/app and lib/date.ts'), 'open {path} and {path2} and {path3}');
-  assert.equal(toTemplate('rename "foo" to "bar"'), 'rename {text} to {text2}');
+  assert.equal(toTemplate('rename "foo" to "bar"'), 'rename {text} to {text2}');  assert.equal(toTemplate('「要約して」と「翻訳して」'), '{text}と{text2}');  assert.equal(toTemplate('『总结』和『翻译』'), '{text}和{text2}');
   assert.equal(toTemplate('compare 1 and 2'), 'compare {number} and {number2}');
 });
 
