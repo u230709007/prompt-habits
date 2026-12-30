@@ -24,6 +24,7 @@ const parsed: Entry[] = parseHistory<{ display: string; timestamp: number }>(
   (line) => ({ text: line.display, time: line.timestamp }),
 );
 const loaded: Promise<Entry[]> = loadHistory({ home: '/synthetic/home' });
+const loadedProject: Promise<Entry[]> = loadHistory({ project: '/synthetic/project' });
 const defaults: Promise<Entry[]> = loadHistory();
 const server: Promise<McpServer> = createServer({ home: '/synthetic/home', storePath: '/synthetic/store.json', project: 'demo', version: '0.1.0' });
 const defaultServer: Promise<McpServer> = createServer();
@@ -39,6 +40,8 @@ keyOf(12);
 parseHistory('{}', () => ({ text: 'review PR 12' }));
 // @ts-expect-error Home is a path string.
 loadHistory({ home: 123 });
+// @ts-expect-error Project is a path string.
+loadHistory({ project: 123 });
 // @ts-expect-error The server's minimum use count must be a number.
 createServer({ minUses: 'two' });
 // @ts-expect-error The returned server is not an arbitrary object.

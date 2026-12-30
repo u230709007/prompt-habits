@@ -51,7 +51,11 @@ export function suggest(habits: readonly Habit[], context?: SuggestContext): Sug
 
 /** Reads JSON lines using a caller-provided history-entry converter. */
 export function parseHistory<T = unknown>(content: string, read: (line: T) => Entry): Entry[];
-export function loadHistory(options?: { home?: string }): Promise<Entry[]>;
+export function loadHistory(options?: {
+  home?: string;
+  /** Project directory searched for Aider's history. Defaults to the working directory unless `home` is set. */
+  project?: string;
+}): Promise<Entry[]>;
 export function createServer(options?: {
   home?: string;
   storePath?: string;
