@@ -22,6 +22,7 @@ const historyWithHabits = async (t) => {
   const env = { ...process.env, HOME: home, USERPROFILE: home };
   delete env.CLAUDE_CONFIG_DIR;
   delete env.CODEX_HOME;
+  delete env.GEMINI_CLI_HOME;
   return { home, env };
 };
 

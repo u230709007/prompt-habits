@@ -221,10 +221,11 @@ const SOURCES = [
     }],
   },
   {
-    // Gemini CLI keeps one JSON file for each project under ~/.gemini/tmp.
-    directory: '.gemini',
-    files: async (directory) => {
-      const tmp = join(directory, 'tmp');
+    // GEMINI_CLI_HOME replaces the home directory, not the .gemini folder.
+    env: 'GEMINI_CLI_HOME',
+    directory: '.',
+    files: async (home) => {
+      const tmp = join(home, '.gemini', 'tmp');
       let names;
       try {
         names = await readdir(tmp);

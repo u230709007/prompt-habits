@@ -15,6 +15,7 @@ async function setup(t) {
   const env = { ...process.env, HOME: home, USERPROFILE: home };
   delete env.CLAUDE_CONFIG_DIR;
   delete env.CODEX_HOME;
+  delete env.GEMINI_CLI_HOME;
   const run = async (...args) => (await promisify(execFile)(process.execPath, [cli, ...args], { env })).stdout.trim();
   const dir = join(home, '.prompt-habits');
   return { run, home, dir, path: join(dir, 'store.json') };

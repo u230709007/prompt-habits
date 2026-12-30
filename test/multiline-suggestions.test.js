@@ -15,6 +15,7 @@ const connect = async (home) => {
   const env = { ...process.env, HOME: home, USERPROFILE: home };
   delete env.CLAUDE_CONFIG_DIR;
   delete env.CODEX_HOME;
+  delete env.GEMINI_CLI_HOME;
   await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, 'mcp'], env }));
   return client;
 };

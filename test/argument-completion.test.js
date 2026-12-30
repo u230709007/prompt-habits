@@ -18,9 +18,11 @@ test('command arguments offer the latest values from history', async (t) => {
   await writeFile(join(home, '.claude', 'history.jsonl'), entries.map((display, i) =>
     JSON.stringify({ display, timestamp: start + i * 1000 })).join('\n'));
 
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  delete env.GEMINI_CLI_HOME;
   const client = new Client({ name: 'test', version: '1.0.0' });
   await client.connect(new StdioClientTransport({
-    command: process.execPath, args: [CLI, 'mcp'], env: { ...process.env, HOME: home, USERPROFILE: home },
+    command: process.execPath, args: [CLI, 'mcp'], env,
   }));
   t.after(() => client.close());
 
