@@ -55,4 +55,6 @@ export function createServer(options?: {
   storePath?: string;
   project?: string;
   version?: string;
+  /** Minimum uses before a repeated prompt counts as a habit. Defaults to 3. */
+  minUses?: number;
 }): Promise<McpServer>;
