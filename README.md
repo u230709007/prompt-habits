@@ -103,7 +103,23 @@ suggest(habits, { draft: 'ru', after: 'fix the login bug', project: 'web', limit
 
 ## How it decides
 
-- Prompts are the same habit if they match after ignoring case, punctuation, plural *s*, filler words such as *please*, and the parts that change (numbers, paths, URLs, quoted text). Rewordings such as "run tests" and "check that the tests pass" are not joined.
+- Prompts are the same habit if they match after ignoring case, punctuation, plural *s*, filler words such as *please*, and the parts that change (see the table below). Rewordings such as "run tests" and "check that the tests pass" are not joined.
+The changing parts are replaced with these placeholders (a repeated kind gets a number, so the second number is `{number2}`):
+
+| Placeholder | Example |
+| --- | --- |
+| `{url}` | `https://example.com/page` |
+| `{text}` | `"quoted text"` |
+| `{date}` | `2026-12-31`, `31.12.2026`, `12/31/2026` |
+| `{email}` | `name@example.com` |
+| `{path}` | `src/habits.js`, `~/notes.txt`, `Dockerfile` |
+| `{ip}` | `192.168.0.1` |
+| `{version}` | `1.2.3`, `v1.2.3-beta.1` |
+| `{time}` | `14:30` |
+| `{uuid}` | `123e4567-e89b-12d3-a456-426614174000` |
+| `{commit}` | `a1b2c3d` |
+| `{number}` | `12`, `1.5`, `10,000` |
+
 - A prompt counts after three uses by default. `--min-uses` accepts a positive whole number. One-word replies are ignored.
 - English and Turkish prompts are joined with a [small built-in word list](src/languages.js) of common coding requests, so nothing is sent anywhere. Listed synonyms, such as *bug* and *error*, are joined too. A prompt with more than one word that isn't on the list, apart from filler, is only matched within its own language.
 - Recent uses count more: a use loses half its weight every 30 days. Prompts used in the current project, or after the prompt you just sent, move up. For Codex, the project is the working folder at the start of the session file under `~/.codex/sessions`; only that start is read, and only for sessions that appear in `history.jsonl`.
