@@ -99,8 +99,12 @@ const OTHERS = [
   ['all', ['all'], ['tüm', 'bütün']],
   ['and', ['and'], ['ve']],
   ['briefly', ['briefly'], ['kısaca']],
+  ['every', ['every'], ['her']],
+  ['first', ['first'], ['ilk']],
   ['last', ['last'], ['son']],
   ['new', ['new'], ['yeni']],
+  ['old', ['old'], ['eski']],
+  ['only', ['only'], ['sadece', 'yalnızca']],
   ['step-by-step', ['step by step'], ['adım adım']],
   ['this', ['this', 'it'], ['bu', 'bunu']],
 ];
