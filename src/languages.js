@@ -203,9 +203,10 @@ function roleOf(ending) {
  * Describes what a prompt asks for, the same way for both languages.
  * @param {string} template A lower-case template
  * @param {Set<string>} filler Words to ignore
+ * @param {(word: string) => string | undefined} [stem] Plural forms outside the dictionary
  * @returns {string | undefined} Nothing when the prompt isn't understood well enough
  */
-export function meaningOf(template, filler) {
+export function meaningOf(template, filler, stem) {
   const words = template.match(/\{+\w+\}+|[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)?|['’][\p{L}\p{M}]+/gu) ?? [];
   const parts = [];
   let role = '';
@@ -270,7 +271,8 @@ export function meaningOf(template, filler) {
     if (noun && NOUN_IDS.has(noun.id)) known += 1;
     // A name or a placeholder means the same in both languages.
     else unknown += 1;
-    if (!addNoun(noun && NOUN_IDS.has(noun.id) ? noun.id : name, ownRole)) return undefined;
+    const id = noun && NOUN_IDS.has(noun.id) ? noun.id : stem?.(name) ?? name;
+    if (!addNoun(id, ownRole)) return undefined;
   }
 
   // Word order differs between the languages, so it can't tell two unknown words apart:

@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { keyOfTemplate, literalKeyOf } from './habits.js';
+import { keyOfTemplate, literalKeyOf, previousPluralKeyOf } from './habits.js';
 
 export const defaultStorePath = (home = homedir()) => join(home, '.prompt-habits', 'store.json');
 
@@ -48,15 +48,21 @@ function hiddenKeys(text) {
   return [id, legacy];
 }
 
+const HAS_ES_ENDING = /es\b/i;
+
 // Older keys kept a Turkish number ending as a separate word, without
 // the apostrophe. The most common wording may now have a different ending.
 function matchesHidden(text) {
   const key = keyOfTemplate(text);
   const keys = hiddenKeys(text);
   const hasEnding = /(?:\d|\{number\d*\})['’]/u.test(text);
+  // Compute the old key at most once per prompt, only if a stored key needs it.
+  let previous;
   return (id) => {
     if (typeof id !== 'string') return false;
     if (id === key || keys.includes(id)) return true;
+    if (previous === undefined) previous = HAS_ES_ENDING.test(text) ? previousPluralKeyOf(text) : null;
+    if (id === previous) return true;
     // Keys that start with ~ already hold the meaning. Older ones hold words in one language.
     if (id.startsWith('~')) return false;
     const plain = hasEnding ? id.replace(/(\{number\d*\}) y?[ıiuü](?= |$)/gu, '$1') : id;
