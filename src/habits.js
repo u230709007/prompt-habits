@@ -134,9 +134,28 @@ export function keyOfTemplate(text) {
   return keyForTemplate(makeTemplate(text, false));
 }
 
-function keyForTemplate(template) {
-  const literal = literalKeyForTemplate(template);
-  return literal && (meaningOf(foldCase(template), FILLER) ?? literal);
+const Y_PLURAL = /^[a-z]+[bcdfghjklmnpqrstvwxyz]ies$/;
+const ES_PLURAL = /^[a-z]+(?:ch|sh|ss|x|zz)es$/;
+
+// "boxes" loses -es, but "files" only loses -s. Leave other words to
+// the existing literal and dictionary rules.
+function pluralStem(word) {
+  if (!word.endsWith('es')) return;
+  if (word === 'series' || word === 'species') return word;
+  if (word === 'quizzes') return 'quiz';
+  if (word === 'caches' || word === 'cookies' || word === 'movies') return word.slice(0, -1);
+  if (Y_PLURAL.test(word)) return word.slice(0, -3) + 'y';
+  if (ES_PLURAL.test(word)) return word.slice(0, -2);
+}
+
+function keyForTemplate(template, stem = pluralStem) {
+  const literal = literalKeyForTemplate(template, stem);
+  return literal && (meaningOf(foldCase(template), FILLER, stem) ?? literal);
+}
+
+// Older hidden prompts used only the final -s rule in literal keys.
+export function previousPluralKeyOf(text) {
+  return keyForTemplate(makeTemplate(text, false), () => undefined);
 }
 
 /** The key from the words as written, which doesn't match across languages. */
@@ -144,7 +163,7 @@ export function literalKeyOf(text) {
   return literalKeyForTemplate(makeTemplate(text, false));
 }
 
-function literalKeyForTemplate(template) {
+function literalKeyForTemplate(template, stem = pluralStem) {
   // Turkish case endings depend on how the number is pronounced. Fold their variants
   // only in the grouping key, retaining the case (except the accusative) and the original template.
   template = foldCase(template)
@@ -158,7 +177,7 @@ function literalKeyForTemplate(template) {
   if (words.length < 2) return '';
   return words
     .filter((word) => !FILLER.has(word))
-    .map((word) => (word.length >= 4 && /[^s]s$/.test(word) ? word.slice(0, -1) : word))
+    .map((word) => stem(word) ?? (word.length >= 4 && /[^s]s$/.test(word) ? word.slice(0, -1) : word))
     .join(' ');
 }
 
